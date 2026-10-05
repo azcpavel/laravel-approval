@@ -5,6 +5,7 @@
 	use Illuminate\Support\Facades\Gate;
 
 	use Exceptio\ApprovalPermission\Models\Approval;
+	use Illuminate\Support\Facades\Validator;
 	
 	include_once(__DIR__.'/Helpers.php');
 
@@ -39,6 +40,25 @@
 			$this->registerBladeDirectives();
 
 			$this->registerGates();
+
+			Validator::extend(
+	            'ex_tensions',
+	            function ($attribute, $value, $parameters, $validator) {
+	                if (!$value instanceof \Illuminate\Http\UploadedFile) {
+	                    return false;
+	                }
+
+	                $extension = strtolower(
+	                    $value->getClientOriginalExtension()
+	                );
+
+	                return in_array(
+	                    $extension,
+	                    array_map('strtolower', $parameters)
+	                );
+	            },
+	            'The :attribute must have a valid file extension.'
+	        );
 
 		}
 

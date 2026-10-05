@@ -273,9 +273,22 @@ class ApprovalRequestController extends Controller
 		if(!$approvalRequest->approval->status)
 			abort(404);
 
+		$file_rules = explode('|', config('approval-config.file_rules'));
+		$mimes_found = false;
+
+		foreach($file_rules as $rule){
+			if(strpos($rule, 'mimes') !== false){
+				$mimes_found = explode(':', $rule)[1];
+			}
+		}
+
+		if(!$mimes_found){
+			$mimes_found = 'pdf,png,jpg,jpeg';
+		}
+
 		$validator = Validator::make($request->all(), [
             'approval_file' => 'bail|nullable|array',
-			'approval_file.*' => config('approval-config.file_rules'),
+			'approval_file.*' => config('approval-config.file_rules').'|ex_tensions:'.$mimes_found,
         ]);
 
 		if($validator->fails()){
